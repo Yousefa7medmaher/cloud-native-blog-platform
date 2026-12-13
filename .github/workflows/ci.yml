@@ -1,0 +1,32 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  node:
+    strategy:
+      fail-fast: false
+      matrix:
+        dir: [backend, frontend]
+    uses: Yousefa7medmaher/reusable-workflows/.github/workflows/node-ci.yml@main
+    with:
+      working-directory: ${{ matrix.dir }}
+      fail-on-lint: false
+      fail-on-test: false
+
+  terraform:
+    uses: Yousefa7medmaher/reusable-workflows/.github/workflows/terraform-ci.yml@main
+
+  security:
+    uses: Yousefa7medmaher/reusable-workflows/.github/workflows/security-scan.yml@main
